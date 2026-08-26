@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dolomity 2026 — Nasz Road Trip</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+  :root{
+    --forest:#2f4635;
+    --forest-dark:#1e2e23;
+    --cream:#faf5ea;
+    --paper:#fffdf8;
+    --terracotta:#c1592d;
+    --terracotta-dark:#a3441f;
+    --gold:#c99a3e;
+    --ink:#2b2622;
+    --muted:#6b6258;
+    --line:#e6dcc7;
+    --west:#4c7a5f;
+    --east:#b0562e;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--cream);
+    color:var(--ink);
+    font-family:'Nunito Sans', sans-serif;
+    line-height:1.6;
+    font-size:16px;
+  }
+  h1,h2,h3,h4{
+    font-family:'Fraunces', serif;
+    font-weight:700;
+    color:var(--forest-dark);
+    line-height:1.15;
+    margin:0 0 .4em 0;
+  }
+  p{margin:0 0 1em 0;}
+  a{color:var(--terracotta-dark);}
+  .wrap{max-width:920px;margin:0 auto;padding:0 24px;}
+
+  /* NAV */
+  nav.topnav{
+    position:sticky;top:0;z-index:50;
+    background:rgba(250,245,234,0.95);
+    backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line);
+  }
+  nav.topnav .wrap{
+    display:flex;align-items:center;gap:18px;
+    padding:12px 24px;overflow-x:auto;
+    max-width:1100px;
+  }
+  nav.topnav .brand{font-family:'Fraunces',serif;font-weight:700;color:var(--forest-dark);white-space:nowrap;margin-right:8px;}
+  nav.topnav a{
+    color:var(--forest-dark);text-decoration:none;font-weight:700;font-size:13.5px;
+    text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;
+    padding:6px 2px;border-bottom:2px solid transparent;
+  }
+  nav.topnav a:hover{border-bottom:2px solid var(--terracotta);}
+
+  /* HERO */
+  header.hero{
+    position:relative;
+    min-height:78vh;
+    display:flex;align-items:flex-end;
+    background:linear-gradient(180deg, rgba(20,26,20,.15) 0%, rgba(16,20,16,.75) 100%),
+      url('https://commons.wikimedia.org/wiki/Special:FilePath/Dolomites,_Italy_(Unsplash_5dld7m0ra8M).jpg?width=1600') center/cover no-repeat;
+    color:#fff;
+  }
+  header.hero .hero-inner{
+    max-width:920px;margin:0 auto;padding:60px 24px 46px;width:100%;
+  }
+  header.hero .eyebrow{
+    text-transform:uppercase;letter-spacing:.18em;font-size:13px;font-weight:800;
+    color:var(--gold);margin-bottom:14px;
+  }
+  header.hero h1{
+    color:#fff;font-size:clamp(38px,7vw,64px);margin-bottom:.2em;
+  }
+  header.hero .subtitle{
+    font-size:19px;color:#f1ead9;max-width:640px;
+  }
+  header.hero .facts{
+    display:flex;flex-wrap:wrap;gap:10px;margin-top:26px;
+  }
+  header.hero .fact{
+    background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);
+    border-radius:30px;padding:7px 16px;font-size:13.5px;font-weight:700;
+  }
+
+  section{padding:64px 0;border-bottom:1px solid var(--line);}
+  section:last-of-type{border-bottom:none;}
+  .kicker{
+    text-transform:uppercase;letter-spacing:.16em;color:var(--terracotta-dark);
+    font-weight:800;font-size:12.5px;margin-bottom:10px;
+  }
+  section h2{font-size:clamp(28px,4vw,38px);margin-bottom:.3em;}
+  .lede{color:var(--muted);font-size:17px;max-width:680px;margin-bottom:30px;}
+
+  .card{
+    background:var(--paper);border:1px solid var(--line);border-radius:16px;
+    padding:24px 26px;box-shadow:0 1px 2px rgba(43,38,34,.04);
+  }
+
+  /* photo grid */
+  .photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:28px 0;}
+  .photo-grid figure{margin:0;border-radius:12px;overflow:hidden;position:relative;aspect-ratio:4/5;background:#ddd;}
+  .photo-grid img{width:100%;height:100%;object-fit:cover;display:block;}
+  .photo-grid figcaption{
+    position:absolute;left:0;right:0;bottom:0;padding:10px 12px 8px;
+    background:linear-gradient(0deg, rgba(0,0,0,.65), rgba(0,0,0,0));
+    color:#fff;font-size:12.5px;font-weight:700;
+  }
+
+  /* tables */
+  table{width:100%;border-collapse:collapse;font-size:14.5px;margin:18px 0;}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;}
+  th{background:var(--forest);color:#fff;font-family:'Fraunces',serif;font-weight:600;font-size:13.5px;}
+  tr:nth-child(even) td{background:rgba(193,89,45,.04);}
+  .price{font-weight:800;color:var(--terracotta-dark);white-space:nowrap;}
+  .tag{
+    display:inline-block;font-size:11px;font-weight:800;text-transform:uppercase;
+    padding:3px 9px;border-radius:20px;letter-spacing:.03em;
+  }
+  .tag.best{background:var(--forest);color:#fff;}
+  .tag.ok{background:#e9dfc6;color:var(--forest-dark);}
+
+  .note{
+    border-left:4px solid var(--gold);background:#fbf1dd;border-radius:6px;
+    padding:14px 18px;margin:18px 0;font-size:15px;
+  }
+  .note.warn{border-left-color:var(--terracotta);background:#fbe6da;}
+  .note.paw{border-left-color:var(--forest);background:#e9f0ea;}
+
+  /* map */
+  #map{height:520px;border-radius:16px;border:1px solid var(--line);margin-top:20px;}
+  .legend{display:flex;flex-wrap:wrap;gap:16px;margin-top:14px;font-size:13.5px;}
+  .legend span.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:middle;}
+
+  /* timeline / days */
+  .leg-header{
+    display:flex;align-items:center;gap:14px;margin-bottom:8px;
+  }
+  .leg-badge{
+    width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-family:'Fraunces',serif;font-weight:700;font-size:18px;color:#fff;flex-shrink:0;
+  }
+  .leg-badge.west{background:var(--west);}
+  .leg-badge.east{background:var(--east);}
+  .leg-badge.transit{background:var(--gold);}
+
+  .day{
+    display:grid;grid-template-columns:120px 1fr;gap:22px;
+    padding:26px 0;border-top:1px dashed var(--line);
+  }
+  .day:first-of-type{border-top:none;}
+  .day .daynum{
+    font-family:'Fraunces',serif;font-weight:700;color:var(--muted);
+  }
+  .day .daynum .big{display:block;font-size:34px;color:var(--forest-dark);line-height:1;}
+  .day .daynum .date{font-size:13px;color:var(--muted);}
+  .day .daytitle{font-size:20px;margin-bottom:.25em;}
+  .day .daymeta{font-size:12.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;font-weight:800;margin-bottom:10px;}
+  .day img.dayimg{width:100%;max-width:340px;border-radius:12px;float:right;margin:0 0 12px 18px;}
+  .mini-gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 16px 0;}
+  .mini-gallery figure{margin:0;border-radius:10px;overflow:hidden;aspect-ratio:1/1;background:#ddd;}
+  .mini-gallery img{width:100%;height:100%;object-fit:cover;display:block;}
+  .gallery-label{font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);margin:22px 0 6px;}
+  .gallery-label:first-child{margin-top:0;}
+  .pill-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+  .pill{background:#eee3cc;color:var(--forest-dark);font-size:12px;font-weight:700;padding:5px 11px;border-radius:20px;}
+  .maplink{margin-top:8px;}
+  .maplink a{font-size:13px;font-weight:700;text-decoration:none;border-bottom:1px dashed var(--terracotta);}
+  .maplink a:hover{border-bottom-style:solid;}
+  .pill.preg{background:#f2d9c8;color:var(--terracotta-dark);}
+  .pill.dog{background:#d9e6db;color:var(--forest-dark);}
+
+  .transit{
+    background:linear-gradient(90deg, rgba(76,122,95,.08), rgba(176,86,46,.08));
+    border:1px dashed var(--muted);border-radius:14px;padding:22px 24px;margin:30px 0;
+  }
+  .transit h3{margin-bottom:6px;}
+
+  footer{padding:50px 0 80px;text-align:center;color:var(--muted);font-size:13.5px;}
+  footer .paws{font-size:22px;margin-bottom:10px;}
+
+  @media (max-width:640px){
+    .photo-grid{grid-template-columns:repeat(2,1fr);}
+    .day{grid-template-columns:1fr;}
+    .day img.dayimg{float:none;max-width:100%;margin:0 0 12px 0;}
+  }
+
+  /* PRINT / PDF (Ctrl+P → Zapisz jako PDF) */
+  @media print{
+    @page{size:A4;margin:14mm;}
+    *{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    body{background:var(--paper);font-size:11.5px;}
+    nav.topnav{display:none;}
+    html{scroll-behavior:auto;}
+    a{color:var(--terracotta-dark);text-decoration:none;}
+    a[href]:after{content:" (" attr(href) ")";font-size:9px;color:var(--muted);word-break:break-all;}
+    .leaflet-control-container,.leaflet-control-zoom{display:none;}
+    #map{height:340px !important;border:1px solid var(--line);}
+    section{break-before:page;}
+    section:first-of-type{break-before:auto;}
+    .day,.transit,table,.mini-gallery,.photo-grid,.note,figure{break-inside:avoid;}
+    h2,h3{break-after:avoid;}
+    .maplink a[href]:after{content:"";} /* skip duplicating long mapy.com URLs already visible in link text */
+  }
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <div class="wrap">
+    <span class="brand">Dolomity 2026</span>
+    <a href="#przygotowania">Przygotowania</a>
+    <a href="#noclegi">Noclegi</a>
+    <a href="#mapa">Mapa</a>
+    <a href="#dojazd">Dojazd</a>
+    <a href="#zachod">Zachód</a>
+    <a href="#przejazd">Przejazd</a>
+    <a href="#wschod">Wschód</a>
+    <a href="#podsumowanie">Podsumowanie</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="eyebrow">Road trip · 29.08 – 13.09.2026</div>
+    <h1>Dolomity na własną rękę</h1>
+    <p class="subtitle">Ty, żona (2. trymestr) i Java jedziecie Teslą Juniper AWD Long Range — 5 dni w Dolomitach Zachodnich, 6 dni we Wschodnich, bez pośpiechu w drodze tam i z powrotem.</p>
+    <div class="facts">
+      <span class="fact">🚗 Tesla Juniper AWD Long Range</span>
+      <span class="fact">🐾 Java jedzie z Wami</span>
+      <span class="fact">🤰 2. trymestr — spokojne tempo</span>
+      <span class="fact">🏔️ 5 dni zachód · 6 dni wschód</span>
+    </div>
+  </div>
+</header>
+
+<section id="przygotowania">
+  <div class="wrap">
+    <div class="kicker">Rozdział 1</div>
+    <h2>Przygotowania</h2>
+    <p class="lede">Rama całej podróży, pogoda, i strategia ładowania Tesli — zanim przejdziemy do konkretów.</p>
+
+    <h3>Rama czasowa</h3>
+    <p>14 noclegów od 29.08 do 12.09 rozkłada się dokładnie tak, jak chcieliście — bez gonienia kilometrów żadnego dnia:</p>
+    <table>
+      <tr><th>Odcinek</th><th>Noce</th><th>Daty</th></tr>
+      <tr><td>Dojazd — Bad Goisern (Salzkammergut)</td><td>2</td><td>29/30, 30/31.08</td></tr>
+      <tr><td><strong>Dolomity Zachodnie</strong></td><td><strong>5</strong></td><td>31.08 – 05.09</td></tr>
+      <tr><td><strong>Dolomity Wschodnie</strong></td><td><strong>6</strong></td><td>05.09 – 11.09</td></tr>
+      <tr><td>Powrót — Tristacher See + Linz + Pöstlingberg po drodze</td><td>1</td><td>11/12.09</td></tr>
+    </table>
+    <div class="note">
+      <strong>Kierunek trasy:</strong> wjazd od zachodu (Brenner → Castelrotto), wyjazd od wschodu (Cortina → Val Pusteria → Lienz → Linz → Austria/Czechy → Wrocław). Zero cofania się przez środek Dolomitów. Dzień przejazdu między bazami idzie przez cztery przełęcze: Gardena → Sella → Pordoi → Falzarego.
+    </div>
+
+    <h3>Rezerwacje z wyprzedzeniem</h3>
+    <p>Dolomity w 2026 mocno zaostrzyły zasady dostępu do najpopularniejszych miejsc — kilka rzeczy trzeba zarezerwować online z wyprzedzeniem, bo inaczej można nie wjechać albo nie wejść wcale. Poniżej wszystko w jednym miejscu, ze szczegółami też przy poszczególnych dniach.</p>
+    <div class="note">
+      ℹ️ <strong>Passo Gardena — aktualizacja:</strong> planowane od 1.09.2026 zamknięcie dla ruchu tranzytowego zostało na razie <strong>wstrzymane w pierwotnej formie</strong> (potwierdzone 7–8.08.2026 przez val-gardena.net). Zamiast fizycznych barier i mandatów będzie tylko "wirtualny" test zbierający dane o ruchu — realne sezonowe zamknięcie planowane dopiero od 2027. Czyli: możecie jechać przez Gardenę bez żadnej rezerwacji, tak jak w oryginalnym planie. To pilotaż, więc warto rzucić okiem na val-gardena.net (Questions & Answers) dzień-dwa przed wyjazdem, na wszelki wypadek.
+    </div>
+    <table>
+      <tr><th>Co</th><th>Kiedy trzeba rezerwować</th><th>Gdzie</th></tr>
+      <tr><td>Seceda — bilet na kolejkę</td><td>Nowość 2026: obowiązkowa rezerwacja online z konkretnym slotem czasowym</td><td>seceda.axess.shop</td></tr>
+      <tr><td>Alpe di Siusi — parking P2/P1</td><td>Zalecana z wyprzedzeniem (do 6 dni wcześniej) — nawet przy wjeździe po 17:00, bo w ruchliwe dni bramki bywają zamykane wcześniej z braku miejsc</td><td>seiseralm.it/parking</td></tr>
+      <tr><td>Rifugio Auronzo — parking (06.09, Tre Cime + Cadini di Misurina tego samego dnia)</td><td>Obowiązkowa, 40€/12h, okno ważności 12h od wybranej godziny (nie trzeba przyjechać punktualnie) — jedna rezerwacja starcza na obie trasy, bo startują z tego samego parkingu</td><td>auronzo.info</td></tr>
+      <tr><td>Lago di Braies — wjazd 9:00–16:00</td><td>Obowiązkowa w tym oknie (do 15.09.2026); przed 9:00 lub po 16:00 — bez ograniczeń i bez rezerwacji</td><td>prags.bz</td></tr>
+      <tr><td>Val di Funes — <strong>Parking Zans</strong> (Adolf-Munkel-Weg)</td><td>Opcjonalna — sloty bywają wyprzedane (na razie brak do 14.09), ale to nie blokuje wjazdu: decyduje semafor przy Ranui (zielone = wjazd i płatność na miejscu, czerwone = tylko z rezerwacją lub busem 330 z Santa Maddalena, co godzinę). Uwaga: na tym samym portalu jest też rezerwacja parkingu Flitt/Lüsen — to inna dolina (Lüsner Alm), nie ta trasa — wybierzcie właśnie "Parking Zans"</td><td>odlesdolomites.com</td></tr>
+    </table>
+    <div class="note paw">🚸 Val di Funes, punkt widokowy przy kościółku Santa Maddalena: od maja 2026 fizyczny szlaban blokuje przejazd dalej niż główny parking wioski dla wszystkich poza gośćmi hoteli za szlabanem. W praktyce oznacza to spacer ok. 20–30 minut do punktu widokowego, nie 5 minut jak można przeczytać w starszych przewodnikach — szczegóły przy dniu 4.</div>
+    <p style="color:var(--muted);font-size:14px;">Na marginesie: linie na parkingach mają znaczenie — białe zwykle darmowe (czasem z tarczą postojową), niebieskie płatne (parkometr/aplikacja), żółte tylko dla mieszkańców — tam bardzo łatwo o odholowanie, szczególnie w Ortisei czy Cortinie. I: kąpiel w alpejskich jeziorach (Braies, Carezza, Misurina) jest zakazana — to tereny parków chronionych.</p>
+
+    <h3>Pogoda</h3>
+    <p>W dolinach (1200–1500 m) spodziewajcie się dni ok. 20–25°C i chłodniejszych nocy. Na wysokości 2000–2500 m (Seceda, Tre Cime, przełęcze) w środku dnia 10–20°C, ale pogoda górska potrafi zmienić się gwałtownie — nawet przymrozek nad ranem nie jest wykluczony. Kurtka przeciwdeszczowa i coś ciepłego na górę to obowiązek, nawet gdy w dolinie jest upalnie. Pierwszy tydzień września bywa jeszcze ruchliwy (część Niemiec ma wakacje do połowy września) — rezerwacje warto zamykać jak najszybciej.</p>
+
+    <h3>Ładowanie Tesli</h3>
+    <p>Górski zasięg Juniper AWD Long Range realnie spada o 20–30% względem WLTP (podjazdy, klimatyzacja, chłodne poranki) — liczcie na ok. 350–400 km. To i tak z dużym zapasem starcza na wszystkie dojazdy w Dolomitach, bo żadna trasa nie przekracza ok. 100 km dziennie.</p>
+    <div class="note">
+      <strong>Superchargery blisko obu baz:</strong> <strong>Bressanone/Varna</strong> (10 stanowisk, 250 kW, ~15 min od Castelrotto) na zachodzie i <strong>Borca di Cadore</strong> (~15 km / 20 min od Cortiny) na wschodzie — dokładnie tam, gdzie leży wybrany apartament wschodni (Corte Residence). Dodatkowo Supercharger na samym <strong>Brennerze</strong> przy wjeździe z Austrii.
+    </div>
+  </div>
+</section>
+
+<section id="noclegi">
+  <div class="wrap">
+    <div class="kicker">Rozdział 2</div>
+    <h2>Noclegi</h2>
+    <p class="lede">Nocleg dojazdowy, dwie bazy w Dolomitach i nocleg na trasie powrotnej — minimum przepakowywania. Poniżej zweryfikowane oferty z realnymi cenami na Wasze konkretne daty (2 dorosłych, zwierzę, kuchnia, prywatna łazienka, parking).</p>
+
+    <div class="photo-grid">
+      <figure><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Castelrotto_(BZ)_-_1.jpg?width=500" alt="Castelrotto"><figcaption>Castelrotto — baza zachodnia</figcaption></figure>
+      <figure><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Cortina1.jpg?width=500" alt="Cortina d'Ampezzo"><figcaption>Cortina d'Ampezzo — baza wschodnia</figcaption></figure>
+      <figure><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Corvara_in_Badia_-_Sassongher.jpg?width=500" alt="Corvara, Alta Badia"><figcaption>Corvara — mijacie w dniu przejazdu</figcaption></figure>
+    </div>
+
+    <h3>🚗 Dojazd — 2 noce (29.08–31.08), Bad Goisern (Austria)</h3>
+    <p>Baza na dwa pierwsze dni podróży, po drodze do Dolomitów — Salzkammergut, 15–20 min od Hallstatt.</p>
+    <table>
+      <tr><th>Oferta</th><th>Kuchnia</th><th>Ocena</th><th>2 noce / 2 os.</th><th>Za noc</th><th></th></tr>
+      <tr style="outline:2px solid var(--forest);">
+        <td><a href="https://www.booking.com/hotel/at/homebound-apartments-bad-goisern-contactless-check-in.html?checkin=2026-08-29&checkout=2026-08-31&group_adults=2&group_children=0&no_rooms=1" target="_blank"><strong>Homebound Apartments →</strong></a><br><span style="color:var(--muted);font-size:13px;">Schmiedgasse 15, Bad Goisern am Hallstättersee · pełna kuchnia, balkon</span></td>
+        <td>Tak, pełna</td>
+        <td>9,3 ★ (1284 opinie)</td>
+        <td class="price">1 713 zł <span style="color:var(--muted);font-weight:400;font-size:12px;">(wariant Economy)</span></td>
+        <td class="price">~857 zł</td>
+        <td><span class="tag best">✅ Zarezerwowane</span></td>
+      </tr>
+    </table>
+    <div class="note paw">🐾 Zmywarka, płyta, mikrofalówka, prywatna łazienka, bezpłatny parking podziemny na miejscu. Zwierzęta akceptowane po uzgodnieniu z obiektem (możliwa opłata) — jedna z opinii wprost: "taras świetny, piesek zadowolony". Bezpłatne odwołanie do 28.08.</div>
+
+    <h3>🏔️ Zachód — 5 nocy (31.08–05.09), okolice Castelrotto</h3>
+    <p>Castelrotto leży bliżej "środka ciężkości" Waszych atrakcji niż sam Ortisei: ok. 15–20 min od Seceda/Ortisei, kilka minut od wjazdu na Alpe di Siusi i ok. 15 min od Val di Funes. To też miejscowość, w której nocowała autorka ebooka o Dolomitach.</p>
+    <table>
+      <tr><th>Oferta</th><th>Kuchnia</th><th>Ocena</th><th>5 nocy / 2 os.</th><th>Za noc</th><th></th></tr>
+      <tr style="outline:2px solid var(--forest);">
+        <td><a href="https://www.booking.com/hotel/it/apartments-scherlin.html?checkin=2026-08-31&checkout=2026-09-05&group_adults=2&group_children=0&no_rooms=1" target="_blank"><strong>Apartments Scherlin →</strong></a><br><span style="color:var(--muted);font-size:13px;">Castelrotto · cały apartament, 1 sypialnia, 60 m²</span></td>
+        <td>Tak, pełna</td>
+        <td>9,2 ★ (75 opinii)</td>
+        <td class="price">3 990 zł <span style="color:var(--muted);font-weight:400;font-size:12px;">(faktyczna cena)</span></td>
+        <td class="price">~798 zł</td>
+        <td><span class="tag best">✅ Zarezerwowane</span></td>
+      </tr>
+    </table>
+
+    <h3>🏔️ Wschód — 6 nocy (05.09–11.09), okolice Cortiny</h3>
+    <p>Cortina d'Ampezzo to jedyna miejscowość, z której wszystkie topowe punkty są w zasięgu jednego dnia: Passo Giau (30 min), Cinque Torri (25 min), Tre Cime przez Misurinę (35–40 min), Lago di Braies przez Dobbiaco (45–50 min). Apartament w Borca di Cadore leży dodatkowo dokładnie przy Superchargerze.</p>
+    <table>
+      <tr><th>Oferta</th><th>Kuchnia</th><th>Zwierzęta</th><th>6 nocy / 2 os.</th><th></th></tr>
+      <tr style="outline:2px solid var(--forest);">
+        <td><a href="https://www.booking.com/hotel/it/residence-corte.html?checkin=2026-09-05&checkout=2026-09-11&group_adults=2&group_children=0&no_rooms=1" target="_blank"><strong>Appartamenti Corte Residence →</strong></a><br><span style="color:var(--muted);font-size:13px;">Borca di Cadore · 32 m², 1 sypialnia, aneks kuchenny</span></td>
+        <td>Tak, aneks</td>
+        <td>Tak, ~50€/tydzień</td>
+        <td class="price">4 965–5 372 zł</td>
+        <td><span class="tag best">✅ Wybrane</span></td>
+      </tr>
+    </table>
+    <div class="note paw">🏠 15 min do Cortiny, ta sama miejscowość co Supercharger Tesla. Zameldowanie w sąsiednim Hotel Boite. 8,0★ (450 opinii). Cena: 4 965 zł bezzwrotnie albo 5 372 zł z bezpłatnym odwołaniem do 22.08.</div>
+
+    <h3>🚗 Powrót — 1 noc (11.09–12.09), Linz (Austria)</h3>
+    <p>Cortina → Linz to ok. 382 km / 4h45, a Linz → Wrocław kolejne ok. 369 km / 5h50 — Linz dzieli powrotną trasę mniej więcej po połowie i pozwala uniknąć jednego długiego dnia jazdy. Dodatkowy plus: baza w Linzu (Dornach-Auhof, północna część miasta) leży tuż przy ścieżce rowerowej Donauradweg nad Dunajem i przy zjeździe z A7 — wygodnie zarówno na krótki spacer wieczorem, jak i szybki wyjazd rano.</p>
+    <table>
+      <tr><th>Oferta</th><th>Kuchnia</th><th>Ocena / Zwierzęta</th><th>1 noc / 2 os.</th><th></th></tr>
+      <tr>
+        <td><a href="https://www.booking.com/hotel/at/harry-s-home-linz.html?checkin=2026-09-11&checkout=2026-09-12&group_adults=2&group_children=0&no_rooms=1" target="_blank"><strong>harry's home Linz-Urfahr →</strong></a><br><span style="color:var(--muted);font-size:13px;">Dornach-Auhof · Studio 28 m², prywatna kuchnia, balkon, ok. 3,8 km / 20 min do centrum</span></td>
+        <td>Tak, prywatna</td>
+        <td>8,4 ★ (1123 opinie) · zwierzęta akceptowane (możliwa opłata)</td>
+        <td class="price">ok. 1 273–1 393 zł</td>
+        <td><span class="tag">Do zarezerwowania</span></td>
+      </tr>
+    </table>
+    <div class="note paw">🐾 Studio z prywatną łazienką, klimatyzacją, darmowym Wi-Fi, ograniczonym bezpłatnym parkingiem na miejscu (opcjonalnie płatny garaż). Wariant 1 273 zł bez bezpłatnego odwołania (zostały tylko 2 pokoje w tej cenie), 1 393 zł z bezpłatnym odwołaniem do 10.09.2026. Ocena personelu 8,9 — jeden z lepszych wyników w okolicy.</div>
+  </div>
+</section>
+
+<section id="mapa">
+  <div class="wrap">
+    <div class="kicker">Rozdział 3</div>
+    <h2>Mapa całej trasy</h2>
+    <p class="lede">Wszystkie noclegi, atrakcje i przełęcze na jednej mapie. Kliknij pinezkę po szczegóły.</p>
+    <div id="map"></div>
+    <div class="legend">
+      <span><span class="dot" style="background:#4c7a5f;"></span>Baza zachodnia + atrakcje</span>
+      <span><span class="dot" style="background:#b0562e;"></span>Baza wschodnia + atrakcje</span>
+      <span><span class="dot" style="background:#c99a3e;"></span>Przełęcze / trasa przejazdowa</span>
+      <span><span class="dot" style="background:#3b6ea5;"></span>Supercharger Tesla</span>
+    </div>
+  </div>
+</section>
+
+<section id="dojazd">
+  <div class="wrap">
+    <div class="leg-header">
+      <div class="leg-badge transit">D</div>
+      <div>
+        <div class="kicker" style="margin-bottom:2px;">Rozdział 4</div>
+        <h2 style="margin-bottom:0;">Dojazd — Wrocław → Bad Goisern → Castelrotto</h2>
+      </div>
+    </div>
+    <p class="lede">Trzy dni bez pośpiechu, zanim zaczniecie właściwy pobyt w Dolomitach — z noclegiem w austriackim Salzkammergut po drodze.</p>
+
+    <div class="note paw">🏠 <strong>Nocleg: Homebound Apartments Bad Goisern</strong> (Schmiedgasse 15, Bad Goisern am Hallstättersee) — 2 noce, 29–31.08. Apartament z pełną kuchnią (zmywarka, płyta, mikrofalówka), prywatną łazienką, balkonem i bezpłatnym parkingiem podziemnym na miejscu. 9,3★ (1284 opinie) — jedna z opinii wprost: "taras świetny, piesek zadowolony". Zwierzęta akceptowane po uzgodnieniu z obiektem (możliwa opłata). Najtańszy wariant (Economy, 2 os.) ok. <strong>1713 zł za 2 noce</strong>, z bezpłatnym odwołaniem do 28.08.</div>
+
+    <div class="day">
+      <div class="daynum"><span class="big">29.08</span><span class="date">sob.</span></div>
+      <div>
+        <div class="daytitle">Wrocław → Bad Goisern, wieczorem Gosausee</div>
+        <div class="daymeta">ok. 600 km / ~6,5h jazdy — wyjazd 4:00, przez Pragę</div>
+        <div class="mini-gallery">
+          <figure><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Stausee%20Lipno.jpg?width=300" alt="Jezioro Lipno"></figure>
+          <figure><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Vorderer%20Gosausee.jpg?width=300" alt="Vorderer Gosausee"></figure>
+          <figure><img src="https://commons.wikimedia.org/wiki/Special:FilePath/BadGoisern.JPG?width=300" alt="Bad Goisern"></figure>
+        </div>
+        <p>Przy wyjeździe o 4:00 rano lepiej jechać przez Pragę (obwodnicą, bez wjazdu do centrum) niż przez Ostrawę/Brno — trasa Wrocław → Praga (obwodnica) → Czeskie Budziejowice → Linz jest o dobre 150–200 km krótsza niż przez Wiedeń, czyli realnie ok. 1,5–2h mniej jazdy. Dobry przystanek mniej więcej w 2/3 trasy, tuż przed granicą z Austrią: <strong>jezioro Lipno</strong> w Szumawie — spokojny spacer brzegiem zalewu z widokiem na wzgórza Szumawy. Tuż przy Czeskich Budziejowicach (Kamenný Újezd) jest Supercharger Tesla — wygodne miejsce na doładowanie przy okazji postoju, ostatnie przed Austrią. Przy tak wczesnym starcie powinniście dojechać do Bad Goisern wczesnym popołudniem — zostaje więc czas na główny spacer dnia: <strong>Gosausee</strong> (ok. 30 min od Bad Goisern), pętla 4–4,5 km w większości szeroką, szutrową ścieżką, z przewyższeniem ledwie ok. 20 m — idealna zarówno dla żony, jak i dla Javy, z pełną panoramą lodowca Dachstein odbitego w tafli jeziora już po kilku minutach od parkingu.</p>
+        <div class="pill-row"><span class="pill preg">Lipno: spacer płasko · Gosausee: 4–4,5 km, ~20 m przewyższenia</span><span class="pill dog">Oba spacery bez ograniczeń, smycz zalecana</span><span class="pill">⛰️ Lipno: ok. 726 m · Gosausee: ok. 930–950 m n.p.m.</span></div>
+        <div class="maplink"><a href="https://mapy.com/en/turisticka?x=14.2792&y=48.6089&z=14&source=coor&id=14.2792%2C48.6089" target="_blank" rel="noopener">🗺️ Lipno — lokalizacja (mapy.com)</a> &nbsp;·&nbsp; <a href="https://mapy.com/en/turisticka?planovani-trasy&rc=9eU0QxLUvVivjdys3fy5sx&rs=osm&rs=osm&rs=osm&ri=11745390&ri=11725029&ri=11745730&mrp=%7B%22c%22%3A131%2C%22dt%22%3A%22%22%2C%22d%22%3Atrue%7D&xc=%5B%5D&rut=1&rbf=alf&x=13.5090000&y=47.5300000&z=15" target="_blank" rel="noopener">🗺️ Gosausee — wyznaczona trasa pętli, 3,7 km (mapy.com)</a></div>
+      </div>
+    </div>
+
+    <div class="day">
+      <div class="daynum"><span class="big">30.08</span><span class="date">nd.</span></div>
+      <div>
+        <div class="daytitle">Hallstatt i Five Fingers</div>
+        <div class="daymeta">Hallstatt + Obertraun, ok. 15–20 min od Bad Goisern</div>
+        <div class="mini-gallery">
+          <figure><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Hallstatt%20Panorama.jpg?width=300" alt="Panorama Hallstatt"></figure>
+          <figure><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Hallstatt%20at%20Lake%20Hallstatt%20-%202.jpg?width=300" alt="Hallstatt nad jeziorem"></figure>
+          <figure><img src="https://commons.wikimedia.org/wiki/Special:FilePath/5%20fingers.jpg?width=300" alt="Platforma widokowa Five Fingers"></figure>
+        </div>
+        <div class="note warn">⚠️ Kolejka linowa Salzbergbahn, kopalnia soli Salzwelten i platforma widokowa <strong>Skywalk w Hallstatt są zamknięte na remont do 1.09.2026</strong> — dzień przed Waszym wyjazdem stamtąd. Nie ma sensu ich wpisywać w plan.</div>
+        <p>Rano spokojny spacer po Hallstatt — główny punkt widokowy nad jeziorem (najlepiej przed tłumami, które napływają w środku dnia), kilka uliczek, promenada nad Hallstättersee. Bez kolejki i kopalni dzień jest lżejszy niż zwykle bywa w Hallstatt — to nawet na plus przy 2. trymestrze. Po południu przejazd do Obertraun (15 min) i kolejka linowa Dachstein-Krippenstein na platformę widokową <strong>Five Fingers</strong> — pięć stalowych "palców" wystających nad 400-metrowym urwiskiem, ze szklaną podłogą w jednym z nich. Od stacji kolejki to mniej niż 20 minut łagodnego spaceru, więc praktycznie zero wysiłku. Java jedzie kolejką z Wami — psy dozwolone w kagańcu i na smyczy, dopłata ok. 11,50€.</p>
+        <div class="pill-row"><span class="pill preg">Hallstatt: spacer bez wysiłku · Five Fingers: &lt;20 min, łagodnie</span><span class="pill dog">Kolejka: pies + kaganiec + smycz, ~11,50€</span><span class="pill">⛰️ Hallstatt: ok. 511 m · Five Fingers/Krippenstein: ok. 2049 m n.p.m.</span></div>
+        <div class="maplink"><a href="https://mapy.com/en/turisticka?x=13.6493&y=47.5622&z=14&source=coor&id=13.6493%2C47.5622" target="_blank" rel="noopener">🗺️ Hallstatt — lokalizacja (mapy.com)</a> &nbsp;·&nbsp; <a href="https://mapy.com/en/turisticka?x=13.6931&y=47.5464&z=14&source=coor&id=13.6931%2C47.5464" target="_blank" rel="noopener">🗺️ Five Fingers / Krippenstein — lokalizacja (mapy.com)</a></div>
+      </div>
+    </div>
+
+    <div class="day">
+      <div class="daynum"><span class="big">31.08</span><span class="date">pon.</span></div>
+      <div>
+        <div class="daytitle">Bad Goisern → Castelrotto</div>
+        <div class="daymeta">ok. 380 km / ~5h z postojami, przez Zell am See i przełęcz Brenner</div>
+        <div class="mini-gallery">
+          <figure><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Zell%20am%20See%20Grand%20Hotel%20i%20jezioro%20Zeller%20See.jpg?width=300" alt="Zeller See, Zell am See"></figure>
+          <figure><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Naturschutzgebiet%20Zeller%20See.JPG?width=300" alt="Rezerwat przyrody nad Zeller See"></figure>
+          <figure><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Europabr%C3%BCcke%20(Brenner%20Autobahn).JPG?width=300" alt="Europabrücke na przełęczy Brenner"></figure>
+        </div>
+        <p>Świadomie trasa przez Innsbruck i przełęcz <strong>Brenner</strong> — nie przez Lienz/Toblach, którędy i tak przejedziecie później (dzień Tre Cime) i którędy będziecie wyjeżdżać z Dolomitów na koniec. Dzięki temu nie ma dublowania tego samego odcinka. Dobry przystanek w połowie trasy: <strong>Zell am See</strong> — spokojny spacer promenadą nad jeziorem Zeller See z widokiem na lodowiec Kitzsteinhorn, 20–30 minut, całkowicie płasko. Dalej przez Kitzbühel i Innsbruck na przełęcz Brenner (1371 m) — przy okazji widać charakterystyczny wiadukt Europabrücke. Po włoskiej stronie: Vipiteno, Bressanone (tuż obok Supercharger w Varna, gdyby trzeba było doładować) i już tylko 25 minut do Castelrotto. Na miejscu od razu zameldowanie w Apartments Scherlin, rozpakowanie i spokojny wieczór — żona odpoczywa po dłuższej jeździe, Java poznaje nowe terytorium. Zero atrakcji zaplanowanych na siłę na resztę dnia.</p>
+        <div class="pill-row"><span class="pill preg">Częste postoje, wieczorem lekko — bez wysiłku</span><span class="pill dog">Krótkie spacery na postojach, wieczorem: nowe terytorium</span><span class="pill">⛰️ Zell am See: ok. 757 m · przełęcz Brenner: 1371 m · Castelrotto: ok. 1060 m n.p.m.</span></div>
+        <div class="maplink"><a href="https://mapy.com/en/turisticka?x=12.7947&y=47.3229&z=14&source=coor&id=12.7947%2C47.3229" target="_blank" rel="noopener">🗺️ Zell am See — lokalizacja (mapy.com)</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="zachod">
+  <div class="wrap">
+    <div class="leg-header">
+      <div class="leg-badge west">Z</div>
+      <div>
+        <div class="kicker" style="margin-bottom:2px;">Rozdział 5</div>
+        <h2 style="margin-bottom:0;">Dolomity Zachodnie — dzień po dniu</h2>
+      </div>
+    </div>
+    <p class="lede">Baza: Castelrotto. Zameldowanie już 31.08 (patrz dzień przejazdowy w Rozdziale 4) — tu 4 pełne dni na miejscu, bez przepakowywania. Kolejność dni ułożona pod stopniową aklimatyzację wysokościową: zaczynacie niżej (Alpe di Siusi, Val di Funes — ok. 1700–2000 m n.p.m.), a Secedę, gdzie kolejka wywozi najszybciej i najwyżej (ok. 2500 m n.p.m.), macie na koniec, gdy organizm ma już za sobą kilka dni w górach. Seceda, Alpe di Siusi i Val di Funes są w promieniu 20 minut jazdy.</p>
+
+    <div class="day">
+      <div class="daynum"><span class="big">1</span><span class="date">wt. 01.09</span></div>
+      <div>
+        <div class="daytitle">Alpe di Siusi — pętla przez Saltrię</div>
+        <div class="daymeta">Compatsch, wjazd własnym autem przed 9:00 · start: 1850 m n.p.m.</div>
+        <div class="mini-gallery">
+          <figure><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Sassolungo%20dall'Alpe%20di%20Siusi.jpg?width=300" alt="Sassolungo z Alpe di Siusi"></figure>
+          <figure><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Alpe_Di_Siusi_open_meadow_area.jpg?width=300" alt="Łąki Alpe di Siusi"></figure>
+          <figure><img src="https://commons.wikimedia.org/wiki/Special:FilePath/AlpediSiusi_panorama2.JPG?width=300" alt="Widok na Sassolungo z Alpe di Siusi"></figure>
+        </div>
+        <div class="note warn">🎟️ <strong>Zarezerwujcie parking P2 Compatsch online z wyprzedzeniem</strong> (do 6 dni wcześniej, seiseralm.it/parking, 30€/dzień). Alternatywa: P1 Spitzbühl, 15€/dzień, tylko gotówka. Wjazd wyłącznie przed 9:00 lub po 17:00 — dla całodniowej pętli zdecydowanie lepiej wjechać wcześnie rano, bo wjazd po 17:00 zostawia za mało światła dziennego na kilkugodzinny spacer (zachód słońca na początku września ok. 19:45–20:00).</div>
+        <p>Kolejka z Siusi/Seis do Compatsch to również gondola (nowoczesna, ok. 15 min przejazdu) — ale skoro jedziecie własnym autem, ta konkretna kolejka Was nie dotyczy; przydałaby się tylko jako plan B, gdyby parking na górze się zapełnił.</p>
+        <p>To pierwszy z czterech dni na miejscu, więc celowo najłagodniejszy pod względem wysokości — Compatsch leży na ok. 1850 m n.p.m., a cała trasa porusza się w przedziale ok. 1680–1850 m, bez gwałtownego wejścia w rzadsze powietrze. Najsłynniejszy kadr całej Alpe di Siusi nie jest przy Puflatsch, tylko w rejonie <strong>Saltrii</strong> (ok. 1687 m n.p.m.) — drewniane szałasy na tle masywu Sasso Piatto, ten klasyczny widok z niemal każdego zdjęcia płaskowyżu. Trasa <strong>Compatsch (1850 m) → Saltria (1687 m) → Sanon → z powrotem</strong> to ok. 11,6 km i ok. 345 m przewyższenia, ~3,5–4h w spokojnym tempie — łagodne, faliste łąki bez stromych podejść, dokładnie w Waszym zakresie kondycyjnym. Idziecie szeroką, trawiastą ścieżką przez otwarte pastwiska z widokiem cały czas na Sassolungo i Sasso Piatto, z przystankiem w Saltrii na zdjęcie i coś do jedzenia w jednej z tamtejszych chat — polecana <strong>Baita Saltner</strong>, dobrze oceniana, tradycyjna kuchnia południowotyrolska tuż przy szlaku. Java na trawie ma komfortowo dla łap przez cały czas. Jeśli któregoś dnia zostanie ochota na coś dodatkowego, Puflatsch/Bullaccia z bazaltowymi "ławkami czarownic" (Hexenbänke) leży po drugiej stronie Compatsch i to osobna, krótsza opcja na inny dzień.</p>
+        <div class="note paw">🚌 Skrócenie pętli: w Saltrii nie ma krzesełka jadącego z powrotem do Compatsch (jedyny wyciąg stamtąd, Florian, jedzie w drugą stronę, w górę do Williamshütte) — ale kursuje tam <strong>Almbus (linia 11)</strong>, zwykły autobus Compatsch↔Saltria, bilet 4€ w jedną stronę / 7€ w obie (kasa/automat w Compatsch i Saltrii, kursuje 14.06–16.10.2026). Jeśli żona po dojściu do Saltrii uzna, że starczy, wraca autobusem, a Ty z Javą możecie domknąć pętlę pieszo.</div>
+        <div class="pill-row"><span class="pill preg">11,6 km / 345 m, łagodnie i falisto</span><span class="pill dog">Trawiaste ścieżki, świetne dla łap</span><span class="pill">⛰️ 1680–1850 m n.p.m.</span></div>
+        <div class="maplink"><a href="https://mapy.com/en/turisticka?planovani-trasy&rc=9aBz1xGno.9aJRr30N&rs=osm&rs=osm&ri=425010&ri=428370&mrp=%7B%22c%22%3A131%2C%22dt%22%3A%22%22%2C%22d%22%3Atrue%7D&xc=%5B%5D&rwp=1%3B9aDHTxGnjuhZlgeAhNn6XhAmGPVrfREgj-fk0h-q3pQ&rut=1&rbf=alf&x=11.6438100&y=46.5366808&z=15" target="_blank" rel="noopener">🗺️ Alpe di Siusi — wyznaczona trasa Compatsch→Saltria, 4,8 km / ok. 1,5h (tam i z powrotem: mapy.com)</a></div>
+      </div>
+    </div>
+
+    <div class="day">
+      <div class="daynum"><span class="big">2</span><span class="date">śr. 02.09</span></div>
+      <div>
+        <div class="daytitle">Val di Funes — Santa Maddalena i pętla Adolf-Munkel-Weg</div>
+        <div class="daymeta">15 min od Castelrotto — cały dzień · start: Santa Maddalena 1350 m n.p.m.</div>
+        <div class="mini-gallery">
+          <figure><img src="https://commons.wikimedia.org/wiki/Special:FilePath/1_dolomites_santa_magdalena_2024_val_di_funes.jpg?width=300" alt="Kościółek Santa Maddalena i Odle"></figure>
+          <figure><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Church%20of%20St.%20John%20in%20Ranui.jpg?width=300" alt="Chiesetta di San Giovanni in Ranui"></figure>
+          <figure><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Gruppo%20delle%20Odle%20dalla%20malga%20Geisleralm.jpg?width=300" alt="Grupa Odle znad Geisleralm"></figure>
+          <figure><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Herbstpanorama_Sankt_Magdalena_Villn%C3%B6%C3%9F.jpg?width=300" alt="Panorama doliny Villnöß"></figure>
+        </div>
+        <div class="note warn">🚧 Od maja 2026 fizyczny szlaban blokuje wjazd dalej niż główny parking wioski Santa Maddalena — dalej (bliżej kościółka) mogą jechać tylko rezydenci i goście hoteli za szlabanem. W praktyce: parking w wiosce (Ranui/Putzen/Filler) i <strong>spacer ok. 20–30 minut</strong> do punktu widokowego, nie 5 minut jak w starszych przewodnikach.</div>
+        <p>Skoro macie na to cały dzień, warto połączyć oba punkty programu w tej samej dolinie. Rano: kultowy kadr na kościółek Santa Maddalena na tle iglic Odle — najlepsze światło jest wcześnie (6:00–8:00), w środku dnia tłumnie i płasko fotograficznie, a dojście to teraz 20–30 minut od parkingu wioski (patrz notka wyżej). To warto uzupełnić o drugi, inny kadr z tej samej doliny: mała, charakterystyczna <strong>Chiesetta di San Giovanni in Ranui</strong> (z cebulastą kopułą) na łące pod Odle — to zupełnie inne miejsce niż Santa Maddalena, przy Via Geisler, i nie dotyczy jej majowy szlaban: z parkingu przy końcu Via Geisler to tylko 2–3 minuty spaceru (z parkingu bliżej centrum wioski ok. 500 m / kilkanaście minut). Wstęp na teren przy kościółku jest płatny (ok. 4€), sam kościółek jest prywatny.</p>
+        <div class="note">ℹ️ Online sloty na Parking Zans bywają wyprzedane z wyprzedzeniem (na razie brak wolnych do 14.09) — to nie problem: rezerwacja tylko gwarantuje miejsce, nie jest jedynym sposobem wjazdu. Wjazd reguluje semafor przy Ranui: zielone światło = jedziecie normalnie do Zans i płacicie na miejscu (10€/dzień za auto), czerwone = parking pełny i bez rezerwacji nie wjedziecie. Jeśli będzie czerwone: zostawcie auto w Santa Maddalena (Ranui/Putzen/Filler — i tak tam będziecie rano) i dojedźcie do Zans <strong>autobusem linii 330</strong>, który kursuje tam co godzinę. Warto po prostu wystartować wcześnie (przed 9:00), kiedy szansa na zielone światło jest największa.</div>
+        <p>Główny punkt dnia: pełna pętla <strong>Adolf-Munkel-Weg</strong> — start z osobnego parkingu w Zans, 1680 m n.p.m. (kilka minut jazdy od Santa Maddalena, ze światłami sterującymi wjazdem: zielone = wolne miejsca, czerwone = pełne, wtedy trzeba rezerwacji online lub dojazdu busem — patrz notka wyżej). Trasa: <strong>Zans (1680 m) → Dusler Alm (1782 m) → Geisler Alm / Rifugio Odle (1996 m) → Gschnagenhardt Alm (2006 m, najwyższy punkt) → z powrotem do Zans</strong> — cała pętla porusza się więc w przedziale ok. 1680–2006 m n.p.m., czyli bez wchodzenia w wysokogórski teren. Dystans to ok. 13 km, przewyższenie ok. 300–450 m (łącznie w obie strony), ~4–5h w spokojnym tempie. Ścieżka biegnie w większości płasko wzdłuż podnóża iglic Odle, bez stromych podejść, więc technicznie jest łatwiejsza, niż sugerowałaby długość. To jeden z najbardziej widokowych i najspokojniejszych spacerów w całych Dolomitach — ściana Odle cały czas nad głową, dosłownie na wyciągnięcie ręki. Przy Geisler Alm to właśnie słynne <strong>Cinema delle Odle</strong> (Geislerkino) — drewniane leżaki/fotele ustawione rzędem jak w kinie, prosto na iglice Sass Rigais i Furchettę, jeden z najchętniej fotografowanych punktów w całych Dolomitach — warto zaplanować tu dłuższy postój. Po drodze trzy schroniska na przerwę (Dusler Alm, Geisler Alm, Gschnagenhardt Alm) — <strong>Dusler Alm</strong> słynie z domowych ciast i strudla, <strong>Gschnagenhardt Alm</strong> serwuje tradycyjne dania po staremu, chłopskie przepisy z lokalnych produktów. W sezonie warto zarezerwować stolik telefonicznie, zwłaszcza w Dusler Alm. Jeśli w trakcie okaże się, że to jednak zbyt dużo jak na dany dzień, pętlę można w każdej chwili skrócić — zawrócenie przy Geisler Alm (ok. połowa trasy) wciąż daje najlepsze widoki.</p>
+        <div class="pill-row"><span class="pill preg">Santa Maddalena: 20–30 min · San Giovanni in Ranui: 2–3 min · pętla: 13 km / 300–450 m</span><span class="pill dog">Park przyrody — smycz obowiązkowa</span><span class="pill">⛰️ Santa Maddalena: 1350 m · Zans: 1680 m → Gschnagenhardt Alm: 2006 m n.p.m.</span></div>
+        <div class="maplink"><a href="https://mapy.com/en/turisticka?x=11.7194&y=46.6403&z=14&source=coor&id=11.7194%2C46.6403" target="_blank" rel="noopener">🗺️ Santa Maddalena — lokalizacja (mapy.com)</a> &nbsp;·&nbsp; <a href="https://mapy.com/en/turisticka?x=11.7243&y=46.635&z=14&source=coor&id=11.7243%2C46.635" target="_blank" rel="noopener">🗺️ San Giovanni in Ranui — lokalizacja (mapy.com)</a> &nbsp;·&nbsp; <a href="https://mapy.com/en/turisticka?planovani-trasy&rc=9aZGOxHP16eCGdqHen43tRiJikh.&rs=osm&rs=osm&rs=osm&rs=coor&ri=1124916027&ri=6507115&ri=1040721800&ri=&mrp=%7B%22c%22%3A131%2C%22dt%22%3A%22%22%2C%22d%22%3Atrue%7D&xc=%5B%5D&rut=1&rbf=alf&x=11.7583095&y=46.6281820&z=15" target="_blank" rel="noopener">🗺️ Zans — wyznaczona pętla Adolf-Munkel-Weg, 7,6 km / ok. 2h45min (mapy.com)</a></div>
+      </div>
+    </div>
+
+    <div class="day">
+      <div class="daynum"><span class="big">3</span><span class="date">czw. 03.09</span></div>
+      <div>
+        <div class="daytitle">Lago di Carezza — i dzień bufor</div>
+        <div class="daymeta">ok. 30–40 min od Castelrotto · jezioro: 1609 m n.p.m.</div>
+        <div class="mini-gallery">
+          <figure><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Lago%20di%20Carezza%20banner.jpg?width=300" alt="Lago di Carezza"></figure>
+          <figure><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Karersee%20HDR.jpg?width=300" alt="Karersee, widok na Latemar"></figure>
+          <figure><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Lago%20Carezza.JPG?width=300" alt="Spacer nad Lago di Carezza"></figure>
+        </div>
+        <p>Lekki, krótki punkt programu, żeby dzień nie był całkiem pusty, ale też nie zabrał go w całości — i dobry moment na odpoczynek w połowie tygodnia przed jutrzejszą Secedą: <strong>Lago di Carezza</strong> (Karersee, 1609 m n.p.m.) — utwardzona, płaska ścieżka wokół jeziorka to ok. 30 minut, dostępna nawet dla wózków, z klasycznym widokiem na masyw Latemar odbity w wodzie. Jezioro ma też swoją legendę: podobno w jego szmaragdowej wodzie mieszkała syrena Ondina, a odtrącony przez nią czarnoksiężnik z Masaré roztrzaskał nad jeziorem tęczę na tysiące kawałków, które osiadły w wodzie jako kolory. Bez większych spacerów, ale dla kogoś, kto zechce widoku bez chodzenia: z parkingu przy jeziorze startuje otwarte krzesełko <strong>Paolina</strong> (1630→2125 m, ok. 8 min w jedną stronę), które wywozi pod czerwone ściany Rosengarten/Catinaccio z panoramą na cały Latemar — warto na miejscu sprawdzić zasady przewozu Javy (krzesełko jest otwarte, część kolei wymaga koszyka lub uprzęży dla psa). Kilka minut dalej leży też urokliwa wioska <strong>Nova Levante</strong>, dobra na kawę czy krótki spacer po rynku. Reszta dnia zostaje celowo wolna — na złą pogodę, zmęczenie albo powtórkę czegoś, co najbardziej Wam się podobało. Wieczorem wcześniej spać przed jutrzejszą Secedą.</p>
+        <div class="pill-row"><span class="pill preg">30 min, płasko, dostępne dla wózków</span><span class="pill dog">Spacer bez ograniczeń, smycz zalecana</span><span class="pill">⛰️ 1609 m n.p.m. (opcjonalnie krzesełkiem do 2125 m)</span></div>
+        <div class="maplink"><a href="https://mapy.com/en/turisticka?x=11.5972&y=46.3564&z=14&source=coor&id=11.5972%2C46.3564" target="_blank" rel="noopener">🗺️ Lago di Carezza — lokalizacja (mapy.com)</a></div>
+      </div>
+    </div>
+
+    <div class="day">
+      <div class="daynum"><span class="big">4</span><span class="date">pt. 04.09</span></div>
+      <div>
+        <div class="daytitle">Seceda — grań Odle</div>
+        <div class="daymeta">Ortisei (20 min od Castelrotto) · start: Ortisei 1236 m → Seceda 2500 m n.p.m.</div>
+        <div class="mini-gallery">
+          <figure><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Odles_as_seen_from_Seceda.JPG?width=300" alt="Grań Odle z Secedy"></figure>
+          <figure><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Cablecar_Seceda_Urtij%C3%ABi.JPG?width=300" alt="Kolejka na Secedę"></figure>
+          <figure><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Seceda_Gherdeina.JPG?width=300" alt="Widok z Secedy"></figure>
+        </div>
+        <div class="note warn">🎟️ Nowość na 2026: bilety na kolejkę Ortisei–Furnes–Seceda trzeba <strong>zarezerwować online z wyprzedzeniem, na konkretny slot czasowy</strong> (seceda.axess.shop) — bez tego można nie wejść na pokład. Doszła też płatna bramka na samej grani (5€/os.) i zakaz schodzenia w łąki — trzeba trzymać się wyznaczonych ścieżek, pilnują tego rangers.</div>
+        <p>Obie kolejki to kabiny, nie krzesełka — pierwszy odcinek Ortisei (1236 m) →Furnes (ok. 1650 m) to gondola (małe kabinki, ruch ciągły), drugi Furnes→Seceda (ok. 2450–2500 m) to większa kabina wahadłowa (do ok. 70 osób). To najszybsze i najwyższe wejście w całym tygodniu w Dolomitach Zachodnich — stąd na koniec pobytu, gdy już kilka dni spędziliście w górach. Java jedzie z Wami w środku przez cały czas, na smyczy i w kagańcu (dopłata ok. 5€ w obie strony).</p>
+        <p>Skoro żona spokojnie robi trasy 10–12 km / ~500 m przewyższenia przy umiarkowanym nachyleniu, całą trójką idziecie pętlą <strong>Seceda (2500 m) → Malga Pieralongia → Rifugio Firenze (ok. 2100 m) → Baita Troier → z powrotem do stacji Seceda</strong>: ok. 8,9 km, 524 m przewyższenia (w obie strony liczone łącznie), ok. 3–3,5h w spokojnym tempie, bez trudności technicznych — szeroka, dobrze wydeptana ścieżka grzbietowa i zejście przez kosodrzewinę, bez eksponowanych odcinków. Po drodze mijacie trzy schroniska (Pieralongia, Firenze/Regensburger Hütte, Troier) — dobre miejsca na przerwę czy talerz strudla. Polecane na dłuższy postój z jedzeniem: <strong>Rifugio Firenze</strong> (Regensburger Hütte) — kanederli i domowy strudel z bajkowym widokiem, kuchnia czynna 11:30–15:00; jedyny minus to tłok w samo południe, więc lepiej zjeść wcześniej albo później. Pętla wraca dokładnie do tej samej stacji kolejki, więc nie trzeba żadnego transportu powrotnego. Jeśli będzie ochota na więcej kilometrów (bliżej Waszych 10–12 km), można doczepić krótkie wyjście i powrót w stronę Forcella Pana przed zejściem do Rifugio Firenze — dokłada to ok. 2 km bez większego dodatkowego przewyższenia. Popołudnie: spacer po Ortisei, lody w kawiarni Corso.</p>
+        <p><strong>Druga opcja dojścia:</strong> zamiast kolejki z Ortisei można wjechać kolejką <strong>Col Raiser</strong> od strony Santa Cristina (start ok. 1750 m n.p.m.) — inny, mniej zatłoczony punkt startowy na tę samą grań, z podejściem w stronę Rifugio Firenze/Sofie od południa. To wariant nieco dłuższy i z większym przewyższeniem niż trasa od Secedy, więc lepszy na dzień z większym zapasem energii — patrz link do wyznaczonej trasy poniżej.</p>
+        <div class="pill-row"><span class="pill preg">8,9 km / 524 m, bez trudności technicznych — 10–12 km z opcjonalnym wydłużeniem</span><span class="pill dog">Obie kolejki: kabiny, nie krzesełka · +5€ · smycz i kaganiec</span><span class="pill">⛰️ 1236 m → 2500 m n.p.m.</span></div>
+        <div class="maplink"><a href="https://mapy.com/en/turisticka?planovani-trasy&rc=9aS1ExHE51huvgQohKEfRw3.03w8ev051p&rs=coor&rs=osm&rs=coor&rs=coor&rs=coor&ri=&ri=1045407218&ri=&ri=&ri=&mrp=%7B%22c%22%3A131%2C%22dt%22%3A%22%22%2C%22d%22%3Atrue%7D&xc=%5B%5D&rut=1&rbf=alf&x=11.7286000&y=46.6006000&z=15" target="_blank" rel="noopener">🗺️ Seceda (kolejka Ortisei–Furnes) — wyznaczona trasa grzbietem, 4,6 km / ok. 2h (mapy.com)</a> &nbsp;·&nbsp; <a href="https://mapy.com/en/turisticka?planovani-trasy&rc=9aU85xGyVYhiA52I5A0fm1dQ0elu&rs=osm&rs=coor&rs=coor&rs=coor&ri=1066758091&ri=&ri=&ri=&mrp=%7B%22c%22%3A131%2C%22dt%22%3A%22%22%2C%22d%22%3Atrue%7D&xc=%5B%5D&rut=1&rbf=alf&x=11.7410085&y=46.5746831&z=14" target="_blank" rel="noopener">🗺️ Seceda — druga opcja od Col Raiser (Santa Cristina), wyznaczona pętla 5,6 km / ok. 2,5h (mapy.com)</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="przejazd">
+  <div class="wrap">
+    <div class="transit">
+      <div class="kicker">Rozdział 6</div>
+      <h3>🚗 Dzień przejazdowy — Castelrotto → Cortina</h3>
+      <div class="daymeta" style="margin-bottom:10px;">sob. 05.09 · ok. 90 km / 2–2,5h z postojami</div>
+      <div class="mini-gallery">
+        <figure><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Passo_sella.jpg?width=300" alt="Passo Sella"></figure>
+        <figure><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Rifugio_Passo_Sella_-_panoramio.jpg?width=300" alt="Rifugio na Passo Sella"></figure>
+        <figure><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Chiesetta_del_Passo_Sella.jpg?width=300" alt="Kaplica na Passo Sella"></figure>
+      </div>
+      <div class="note">ℹ️ Planowane zamknięcie Passo Gardena od 1.09 zostało na razie wstrzymane (stan na 08.08.2026) — jedziecie normalnie, bez rezerwacji. Warto tylko zerknąć na val-gardena.net dzień-dwa przed wyjazdem, gdyby coś się zmieniło.</div>
+      <p>Trasa przez cztery przełęcze Dolomitów: <strong>Passo Gardena → Passo Sella → Passo Pordoi → Passo Falzarego</strong> — jeden z najbardziej widokowych odcinków drogowych w Alpach, z panoramami na grupę Sella, Marmoladę i Tofany. Jedźcie bez pośpiechu, z przystankami na zdjęcia i krótkie rozprostowanie nóg dla żony i Javy przy każdej przełęczy. Po drodze mijacie Corvarę (Alta Badia).</p>
+      <p>Na każdej przełęczy jest gdzie usiąść, więc warto rozplanować, gdzie zrobić dłuższy postój, a gdzie tylko zdjęcie:</p>
+      <p><strong>Passo Gardena</strong> — <strong>Rifugio Jimmy</strong>, kilka minut łagodnego spaceru od parkingu przy przełęczy, kuchnia ladyńska, ładny taras pod szczytami Cir — w sezonie warto zadzwonić i zarezerwować stolik, zwłaszcza na taras. <strong>Passo Sella</strong> — prosto przy drodze stoi <strong>Rifugio Salei</strong> (2225 m), duży taras z zadaszeniem i przesuwanymi szybami, widok na całą ścianę Sassolungo — dobre miejsce na kawę lub coś do jedzenia bez zbaczania z trasy. <strong>Passo Pordoi</strong> — przy samej przełęczy pomnik Fausto Coppiego, mauzoleum wojenne i kaplica Regina delle Nevi (5–10 min spaceru); dla chętnych na coś więcej kolejka linowa na Sass Pordoi ("Terrazza delle Dolomiti", ok. 3 min w górę) i stamtąd 10 min łagodnego spaceru do <strong>Rifugio Forcella Pordoi</strong> (2848 m) — ale to już realne rozszerzenie postoju o 1–1,5h w obie strony, więc raczej dla tego, kto ma ochotę i czas. <strong>Passo Falzarego</strong> — tu warto zaplanować najdłuższy postój: kolejka na <strong>Lagazuoi</strong> jedzie mniej niż 5 minut, a na górze jeden z najbardziej panoramicznych tarasów w całych Dolomitach (widok na Tofany, Marmoladę, grupę Sella, Cadore) plus otwarte dla zwiedzających tunele i galerie z I wojny światowej — stąd też krótkie (ok. 10 min) łagodne podejście na Piccolo Lagazuoi (2778 m) z krzyżem szczytowym. Przy kolejce sprawdźcie na miejscu zasady przewozu Javy (kabina zamknięta, ale duży ruch w sezonie).</p>
+      <p>Wieczorem zameldowanie w Corte Residence w Borca di Cadore, rozpakowanie i spokojny wieczór — jeśli zdążycie przed zmrokiem, krótki spacer po okolicy.</p>
+      <div class="pill-row"><span class="pill preg">Częste postoje, bez wysiłku fizycznego · opcjonalnie Lagazuoi/Pordoi kolejką</span><span class="pill dog">Krótkie spacery na każdej przełęczy</span><span class="pill">⛰️ Gardena: 2121 m · Sella: 2244 m · Pordoi: 2239 m (kolejką do 2950 m) · Falzarego: 2105 m (kolejką do 2778 m)</span></div>
+      <div class="maplink"><a href="https://mapy.com/en/turisticka?x=11.7719&y=46.5678&z=14&source=coor&id=11.7719%2C46.5678" target="_blank" rel="noopener">🗺️ Passo Gardena — lokalizacja (mapy.com)</a> &nbsp;·&nbsp; <a href="https://mapy.com/en/turisticka?x=11.755&y=46.5236&z=14&source=coor&id=11.755%2C46.5236" target="_blank" rel="noopener">🗺️ Passo Sella — lokalizacja (mapy.com)</a> &nbsp;·&nbsp; <a href="https://mapy.com/en/turisticka?x=11.8102&y=46.4879&z=14&source=coor&id=11.8102%2C46.4879" target="_blank" rel="noopener">🗺️ Passo Pordoi — lokalizacja (mapy.com)</a> &nbsp;·&nbsp; <a href="https://mapy.com/en/turisticka?x=12.0219&y=46.5388&z=14&source=coor&id=12.0219%2C46.5388" target="_blank" rel="noopener">🗺️ Passo Falzarego / Lagazuoi — lokalizacja (mapy.com)</a></div>
+    </div>
+  </div>
+</section>
+
+<section id="wschod">
+  <div class="wrap">
+    <div class="leg-header">
+      <div class="leg-badge east">W</div>
+      <div>
+        <div class="kicker" style="margin-bottom:2px;">Rozdział 7</div>
+        <h2 style="margin-bottom:0;">Dolomity Wschodnie — dzień po dniu</h2>
+      </div>
+    </div>
+    <p class="lede">Baza: Corte Residence, Borca di Cadore (15 min od Cortiny). Zameldowanie już 05.09 (patrz dzień przejazdowy w Rozdziale 6) — tu 5 pełnych dni: Tre Cime, Lago di Braies, Passo Giau i Cinque Torri, wszystko w zasięgu jednego dnia.</p>
+
+    <div class="day">
+      <div class="daynum"><span class="big">1</span><span class="date">nd. 06.09</span></div>
+      <div>
+        <div class="daytitle">Tre Cime di Lavaredo + Cadini di Misurina</div>
+        <div class="daymeta">Rifugio Auronzo, przez Misurinę (35–40 min)</div>
+        <div class="mini-gallery">
+          <figure><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Tre_cime_di_Lavaredo.jpg?width=300" alt="Tre Cime di Lavaredo"></figure>
+          <figure><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Tramonto_Tre_cime_di_Lavaredo.jpg?width=300" alt="Zachód słońca nad Tre Cime"></figure>
+          <figure><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Drei_Zinnen-Tre_Cime_Di_Lavaredo_1.JPG?width=300" alt="Szlak wokół Tre Cime"></figure>
+        </div>
+        <div class="note">ℹ️ Oba punkty programu — pętla wokół Tre Cime i punkt widokowy Cadini di Misurina — startują z tego samego parkingu przy Rifugio Auronzo, więc <strong>wystarczy jedna rezerwacja na ten dzień</strong> (okno 12h z zapasem starcza na obie trasy razem).</div>
+        <p><strong>Rezerwacja parkingu przy Rifugio Auronzo obowiązkowa online (auronzo.info) — zróbcie to kilka dni wcześniej.</strong> Koszt to 40€ za 12h, a wybrany slot startowy jest tylko orientacyjny — możecie przyjechać później, liczy się 12 godzin od zarezerwowanej godziny startu do wyjazdu z powrotem przez bramkę. Pętla wokół Tre Cime ma ok. 9–10 km i jest w większości łagodna, szeroka i żwirowa — jedyny bardziej stromy fragment jest przy Forcella Lavaredo. Idealnie nadaje się do przejścia w spokojnym tempie, z możliwością zawrócenia w dowolnym momencie (np. po Rifugio Lavaredo, jeśli żona będzie miała dość). Na jedzenie: <strong>Rifugio Auronzo</strong> przy samym parkingu ma self-service, ale oceny kuchni są średnie — bardziej praktyczna baza niż cel sam w sobie. <strong>Rifugio Lavaredo</strong>, mniej więcej w połowie pętli, ma szybszą obsługę i szerszy wybór (kanapki, sałatki, grillowany indyk) — lepszy wybór na przerwę w trakcie trasy. Java na smyczy, park przyrody.</p>
+        <p>Po zejściu z pętli Tre Cime, jeśli starczy sił, warto od razu z tego samego parkingu doskoczyć na <strong>Cadini di Misurina</strong> — szlakiem nr 117 (odchodzi od Rifugio Auronzo w stronę Rifugio Fonda Savio), ok. 1,6–1,8 km w jedną stronę, 30–45 min, z krótkimi podejściami i zejściami (łącznie ok. 3,5–4 km i 400 m w obie strony). Szlak jest łatwy i bez trudności technicznych aż do samego punktu widokowego — dalej w stronę Rifugio Fonda Savio robi się już eksponowana, wyposażona ferrata, więc tam nie idziemy. Widok na postrzępione iglice Cadini jest jednym z najbardziej charakterystycznych w całych Dolomitach, a to dobre uzupełnienie tego samego dnia zamiast osobnego wyjazdu i drugiej rezerwacji parkingu. Jeśli po pętli Tre Cime zabraknie już energii (szczególnie dla żony), Cadini spokojnie można zostawić na inny dzień — patrz opcjonalny wariant przy Lago di Misurina (10.09).</p>
+        <div class="pill-row"><span class="pill preg">Tre Cime: pętla łagodna, można skrócić · + Cadini: 3,5–4 km / 400 m, łatwo</span><span class="pill dog">Smycz obowiązkowa w parku przyrody</span><span class="pill">⛰️ Rifugio Auronzo: 2320 m · Forcella Lavaredo: ok. 2454 m · punkt widokowy Cadini: ok. 2260 m n.p.m.</span></div>
+        <div class="maplink"><a href="https://mapy.com/en/turisticka?planovani-trasy&rc=9bzWuxH4.D5vU5LifkOl7S&rs=osm&rs=osm&rs=osm&ri=6541401&ri=129445327&ri=129441657&mrp=%7B%22c%22%3A131%2C%22dt%22%3A%22%22%2C%22d%22%3Atrue%7D&xc=%5B%5D&rut=1&rbf=alf&x=12.3048846&y=46.6243177&z=14" target="_blank" rel="noopener">🗺️ Tre Cime — wyznaczona trasa Auronzo→Lavaredo→Locatelli, 4,1 km / ok. 1,5h w jedną stronę (mapy.com)</a> &nbsp;·&nbsp; <a href="https://mapy.com/en/turisticka?x=12.3033&y=46.6103&z=14&source=coor&id=12.3033%2C46.6103" target="_blank" rel="noopener">🗺️ Cadini di Misurina — lokalizacja (mapy.com)</a></div>
+      </div>
+    </div>
+
+    <div class="day">
+      <div class="daynum"><span class="big">2</span><span class="date">pon. 07.09</span></div>
+      <div>
+        <div class="daytitle">Lago di Braies</div>
+        <div class="daymeta">Przez Dobbiaco (45–50 min)</div>
+        <div class="mini-gallery">
+          <figure><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Lago_di_Braies_South_Tyrol_6.jpg?width=300" alt="Lago di Braies"></figure>
+          <figure><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Pragser_wildsee.JPG?width=300" alt="Pragser Wildsee"></figure>
+          <figure><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Lago_di_Braies_in_agosto_01.JPG?width=300" alt="Lago di Braies w sierpniu"></figure>
+        </div>
+        <div class="note warn">🎟️ Do 15.09.2026 wjazd autem do doliny w oknie <strong>9:00–16:00 wymaga rezerwacji online</strong> (prags.bz) albo biletu na bus 442 — bez tego nie przejedziecie przez bramkę. Przed 9:00 lub po 16:00: wjazd wolny, bez rezerwacji (o ile starczy miejsc na parkingu).</div>
+        <p>Jedźcie rano (przed 9:00) albo dopiero po 16:00 — w środku dnia bez rezerwacji nie wjedziecie, a i tak jest tłok jak w centrum handlowym. Rundka wokół jeziora to ok. 3,5 km całkowicie płaskiego spaceru, jeden z najłatwiejszych w Dolomitach. Turkusowa woda i drewniane łódki są dokładnie takie jak na zdjęciach. Jeśli zostanie ochota na coś więcej, ale wciąż bez większego wysiłku: od zachodniego brzegu jeziora (szlak nr 19) odchodzi szeroka, wygodna droga leśna do <strong>Malga Foresta</strong> (Grünwald Alm, 1590 m) — boczną doliną, przez las i łąki, z Croda del Becco w tle. To ok. 45 min w jedną stronę, 100 m przewyższenia, bez stromizn, w całości nadaje się nawet pod wózek/spacerówkę. Na miejscu rozległa polana z potokiem Rio Fosco, plac zabaw i coś do zjedzenia w samej malze — dobre miejsce na dłuższy postój przed powrotem tą samą drogą.</p>
+        <div class="pill-row"><span class="pill preg">3,5 km, całkowicie płasko · opcjonalnie Malga Foresta: 90 min w obie strony / 100 m</span><span class="pill dog">Smycz obowiązkowa, park Fanes-Sennes-Braies</span><span class="pill">⛰️ Lago di Braies: 1496 m · Malga Foresta: ok. 1590 m n.p.m.</span></div>
+        <div class="maplink"><a href="https://mapy.com/en/turisticka?planovani-trasy&rc=9b8DaxH5hpM2dRsga6508f-5hho&rs=osm&rs=osm&rs=coor&rs=osm&ri=1132351025&ri=1291291966&ri=&ri=1132351025&mrp=%7B%22c%22%3A131%2C%22dt%22%3A%22%22%2C%22d%22%3Atrue%7D&xc=%5B%5D&rut=1&rbf=alf&x=12.0857000&y=46.6942000&z=16" target="_blank" rel="noopener">🗺️ Lago di Braies — wyznaczona pętla wokół jeziora, 3,5 km / ok. 1h (mapy.com)</a> &nbsp;·&nbsp; <a href="https://mapy.com/en/turisticka?x=12.0847&y=46.6959&z=14&source=coor&id=12.0847%2C46.6959" target="_blank" rel="noopener">🗺️ Malga Foresta — lokalizacja (mapy.com)</a></div>
+      </div>
+    </div>
+
+    <div class="day">
+      <div class="daynum"><span class="big">3</span><span class="date">wt. 08.09</span></div>
+      <div>
+        <div class="daytitle">Passo Giau i Cinque Torri</div>
+        <div class="daymeta">30 i 25 min od Cortiny</div>
+        <div class="gallery-label">Passo Giau</div>
+        <div class="mini-gallery">
+          <figure><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Passo_di_Giau.jpg?width=300" alt="Passo Giau"></figure>
+          <figure><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Panorama_Giau.JPG?width=300" alt="Panorama z Passo Giau"></figure>
+          <figure><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Veneto_Passo_Giau_Passh%C3%B6he_Cappella_1.jpg?width=300" alt="Kaplica na Passo Giau"></figure>
+        </div>
+        <div class="gallery-label">Cinque Torri</div>
+        <div class="mini-gallery">
+          <figure><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Cinque_Torri,_Dolomites_-_panoramio_(1).jpg?width=300" alt="Cinque Torri"></figure>
+          <figure><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Cinque_Torri_seggiovia_02.jpg?width=300" alt="Krzesełko na Cinque Torri"></figure>
+          <figure><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Cinque_Torri_1.jpg?width=300" alt="Skalne wieże Cinque Torri"></figure>
+        </div>
+        <p>Dzień widokowy bez dużego wysiłku — Passo Giau (2236 m) z kawą w Rifugio Passo Giau i widokiem na Ra Gusela, potem Cinque Torri (dojazd autem lub krótki podjazd/krzesełko), pięć charakterystycznych skalnych wież na tle Tofan. Oba miejsca mają krótkie, łagodne ścieżki widokowe wokół parkingów. Na Passo Giau, jeśli macie ochotę na coś więcej niż kawę: <strong>Rifugio Passo Giau</strong> (Hotel Ristorante) serwuje solidne dania z grzybami, dziczyzną i lokalnymi serami; kilkaset metrów niżej stoi też <strong>Da Aurelio</strong> — bardziej wykwintny, znany szerzej rifugio-restauracja z autorską kuchnią, ale w sezonie zdecydowanie trzeba rezerwować z wyprzedzeniem.</p>
+        <div class="pill-row"><span class="pill preg">Krótkie spacery widokowe</span><span class="pill dog">Otwarty teren, smycz zalecana</span><span class="pill">⛰️ Passo Giau: 2236 m (opcjonalnie do Ra Gusela: ok. 2500 m) · Cinque Torri: ok. 2138 m n.p.m.</span></div>
+        <div class="maplink"><a href="https://mapy.com/en/turisticka?x=12.0453&y=46.485&z=14&source=coor&id=12.0453%2C46.485" target="_blank" rel="noopener">🗺️ Passo Giau — lokalizacja (mapy.com)</a> &nbsp;·&nbsp; <a href="https://mapy.com/en/turisticka?planovani-trasy&rc=9bOJixGW.Ef505r2&rs=osm&rs=coor&ri=1095885962&ri=&mrp=%7B%22c%22%3A131%2C%22dt%22%3A%22%22%2C%22d%22%3Atrue%7D&xc=%5B%5D&rwp=1%3B9bOOSxGXOAZXhlrWrhSrfg9gTofXWgg1LpfbM&rut=1&rbf=alf&x=12.0500000&y=46.4900000&z=15" target="_blank" rel="noopener">🗺️ Passo Giau → Ra Gusela — wyznaczona trasa (bardziej wymagająca), 2,7 km / ok. 1,5h w jedną stronę (mapy.com)</a> &nbsp;·&nbsp; <a href="https://mapy.com/en/turisticka?planovani-trasy&rc=9bO1AxG3GHfEzgopfX2f42hXyPG&rs=osm&rs=coor&rs=osm&rs=osm&ri=6542949&ri=&ri=6542982&ri=6542949&mrp=%7B%22c%22%3A131%2C%22dt%22%3A%22%22%2C%22d%22%3Atrue%7D&xc=%5B%5D&rut=1&rbf=alf&x=12.0570000&y=46.5090000&z=16" target="_blank" rel="noopener">🗺️ Cinque Torri — wyznaczona pętla wokół wież (Giro delle 5 Torri), 1,9 km / ok. 55 min (mapy.com)</a></div>
+      </div>
+    </div>
+
+    <div class="day">
+      <div class="daynum"><span class="big">4</span><span class="date">śr. 09.09</span></div>
+      <div>
+        <div class="daytitle">Rifugio Faloria + Cortina d'Ampezzo</div>
+        <div class="daymeta">Kolejka Faloria z centrum Cortiny, potem miasto</div>
+        <div class="mini-gallery">
+          <figure><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Corso_Italia,_Cortina_d'Ampezzo.jpg?width=300" alt="Corso Italia, Cortina d'Ampezzo"></figure>
+          <figure><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Mt._Faloria,_Cortina_d'Ampezzo_(ITA).jpg?width=300" alt="Mt. Faloria nad Cortiną"></figure>
+          <figure><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Faloria_Cortina_d'Ampezzo_10.jpg?width=300" alt="Widok z Faloria na Cortinę"></figure>
+        </div>
+        <div class="note">ℹ️ Ten dzień celowo bez Rifugio Auronzo — druga rezerwacja parkingu tam nie jest już potrzebna, bo Cadini di Misurina przenieśliśmy do dnia 06.09 (patrz wyżej). Zamiast tego lekki dzień w samej Cortinie, z krótkim wyjściem widokowym kolejką.</div>
+        <p>Kolejka linowa <strong>Funivia Faloria</strong> startuje właściwie z centrum Cortiny (kilka minut spacerem od Corso Italia), więc nie trzeba nigdzie dojeżdżać — parkujecie raz, na cały dzień. Dwuodcinkowa kolejka (Cortina → Rio Gere pomijamy, jedzie bezpośrednio na górę) wywozi na <strong>Rifugio Faloria (2123 m)</strong> w kilkanaście minut, z panoramą na całą Cortinę w dole i grupę Tofana, Cristallo i Sorapiss dookoła. Sprawdźcie na miejscu zasady przewozu Javy — kabina zamknięta, w sezonie bywa tłoczno, więc lepiej jechać rano.</p>
+        <p>Z górnej stacji prowadzi łagodna, szeroka ścieżka grzbietowa do <strong>Rifugio Capanna Tondi</strong> (ok. 2100 m) — ok. 1,5 km w jedną stronę, praktycznie płasko, bez trudności technicznych, z ciągłym widokiem na Cortinę w dolinie i szczyty dookoła (Pomagagnon, Cristallo, w oddali Antelao i Pelmo). To jeden z najłatwiejszych "wysokich" spacerów widokowych w całych Dolomitach — idealny na dzień, kiedy chcecie odpocząć nogi po Tre Cime i Passo Giau, a nadal mieć górski widok. Na miejscu można zjeść — oba schroniska (Faloria i Capanna Tondi) serwują lekkie dania i wypieki. Po zejściu kolejką na dół: popołudnie w Cortinie — spacer po Corso Italia, kawiarnie, restauracje, ewentualnie doładowanie Tesli w Borca di Cadore przy okazji zakupów.</p>
+        <div class="pill-row"><span class="pill preg">Faloria→Capanna Tondi: ok. 1,5 km w jedną stronę, płasko · potem miasto bez wysiłku</span><span class="pill dog">Kolejka: kabina zamknięta, sprawdzić zasady przewozu psa</span><span class="pill">⛰️ Cortina: ok. 1224 m · Rifugio Faloria: 2123 m · Capanna Tondi: ok. 2100 m n.p.m.</span></div>
+        <div class="maplink"><a href="https://mapy.com/en/turisticka?x=12.1668&y=46.5539&z=14&source=coor&id=12.1668%2C46.5539" target="_blank" rel="noopener">🗺️ Rifugio Faloria — lokalizacja (mapy.com)</a></div>
+      </div>
+    </div>
+
+    <div class="day">
+      <div class="daynum"><span class="big">5</span><span class="date">czw. 10.09</span></div>
+      <div>
+        <div class="daytitle">Lago di Misurina — i ostatni pełny dzień</div>
+        <div class="daymeta">35–40 min od Cortiny, przy drodze na Tre Cime</div>
+        <div class="mini-gallery">
+          <figure><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Lago%20di%20misurina.jpg?width=300" alt="Lago di Misurina"></figure>
+          <figure><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Il%20romantico%20Lago%20di%20Misurina.jpg?width=300" alt="Brzeg jeziora Misurina"></figure>
+          <figure><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Cristallino%20di%20Misurina.jpg?width=300" alt="Widok na Cristallino di Misurina"></figure>
+        </div>
+        <p>Lekki, krótki punkt programu na ostatni pełny dzień: spokojny spacer brzegiem <strong>Lago di Misurina</strong>, z widokiem na szczyty Cadini i Sorapiss w tle — bez wysiłku, płasko. Dla chętnych opcjonalnie krótki szlak (ok. 30–45 min, łagodny) na punkt widokowy Cadini di Misurina, z jednym z najbardziej charakterystycznych widoków w całych Dolomitach. Kto zechce zobaczyć coś więcej bez podchodzenia na piechotę: z Misuriny (restauracja Genzianella, kilka minut od jeziora) kursuje sezonowa <strong>navetta-jeep na Monte Piana</strong> do Rifugio Bosi (2205 m) — co ok. 20 min, bez rezerwacji, 8€ w jedną stronę / 12€ w obie, czynna do 31.10.2026. Na górze rozległe, płaskie plateau z darmowym, otwartym muzeum I wojny światowej (okopy, umocnienia) i panoramą na Tre Cime, Cadini di Misurina i Sorapiss — spacer po samym plateau jest już praktycznie płaski. Jest też opcja bardziej "dolinowa", bez podjazdów pod górę: <strong>Val Marzon</strong> koło Giralby (kilkanaście minut od Misuriny, po drodze do Auronzo) — łagodna droga wzdłuż potoku Rio Marzon do historycznego <strong>Cason de la Crosera</strong>, pozostałości włoskiej wioski wojskowej z I wojny światowej (koszary, cmentarz, resztki kolejki linowej), z widokiem na Tre Cime z dołu doliny. Ok. 8 km w obie strony, 200 m przewyższenia, cały czas łagodnie, szeroka droga/trakt, parking i miejsce na piknik na starcie — sprawdzony, psi-przyjazny spacer. Reszta dnia zostaje wolna — na powtórkę ulubionego miejsca (np. jeszcze raz Lago di Braies o świcie) albo po prostu odpoczynek przed jutrzejszym wyjazdem. Wieczorem pakowanie.</p>
+        <div class="pill-row"><span class="pill preg">Spacer brzegiem jeziora, bez wysiłku · opcjonalnie Monte Piana (navetta) lub Val Marzon 8 km / 200 m</span><span class="pill dog">Smycz zalecana</span><span class="pill">⛰️ Lago di Misurina: 1754 m · Monte Piana (navetta): 2205 m · Val Marzon: ok. 1350–1550 m n.p.m.</span></div>
+        <div class="maplink"><a href="https://mapy.com/en/turisticka?planovani-trasy&rc=9bs--xG.qyhAngeHRQhGHe9jeR1&rs=coor&rs=coor&rs=osm&rs=coor&ri=&ri=&ri=1285011999&ri=&mrp=%7B%22c%22%3A131%2C%22dt%22%3A%22%22%2C%22d%22%3Atrue%7D&xc=%5B%5D&rut=1&rbf=alf&x=12.2513000&y=46.5843000&z=16" target="_blank" rel="noopener">🗺️ Lago di Misurina — wyznaczona pętla wokół jeziora, 2,7 km / ok. 45 min (mapy.com)</a> &nbsp;·&nbsp; <a href="https://mapy.com/en/turisticka?x=12.3876&y=46.5799&z=14&source=coor&id=12.3876%2C46.5799" target="_blank" rel="noopener">🗺️ Val Marzon (Giralba) — lokalizacja (mapy.com)</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="powrot">
+  <div class="wrap">
+    <div class="leg-header">
+      <div class="leg-badge transit">P</div>
+      <div>
+        <div class="kicker" style="margin-bottom:2px;">Rozdział 8</div>
+        <h2 style="margin-bottom:0;">Powrót — jeziora i widoki zamiast miast</h2>
+      </div>
+    </div>
+    <p class="lede">Wyjazd od wschodu, więc powrót inną trasą niż dojazd — z jednym noclegiem w Linzu i dwoma krótkimi przystankami po drodze (górskie jezioro i punkt widokowy, bez zwiedzania miast), zamiast jednego długiego dnia za kierownicą.</p>
+
+    <div class="day">
+      <div class="daynum"><span class="big">1</span><span class="date">pt. 11.09</span></div>
+      <div>
+        <div class="daytitle">Cortina → Tristacher See → Linz</div>
+        <div class="daymeta">krótki zjazd do jeziora przy Lienz, potem ok. 320 km do Linzu — ok. 5h jazdy z przerwą na spacer</div>
+        <div class="mini-gallery">
+          <figure><img src="https://commons.wikimedia.org/wiki/Special:FilePath/2019%20Osttirol%201201%20Tristacher%20See.jpg?width=300" alt="Tristacher See"></figure>
+          <figure><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Tristacher%20See%20-%20Badesee.jpg?width=300" alt="Plaża nad Tristacher See"></figure>
+          <figure><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Tristacher%20See%202.JPG?width=300" alt="Brzeg jeziora Tristacher See"></figure>
+        </div>
+        <p>Wymeldowanie z Corte Residence i wyjazd na wschód — przez Val Pusteria (Dobbiaco, Toblach) do granicy austriackiej i dalej w stronę Lienz. Zamiast przystanku w samym mieście — krótki zjazd (ok. 5 km od Lienz) do <strong>Tristacher See</strong>, niewielkiego górskiego jeziora na wysokości 821 m, jedynego kąpieliska w całym Tyrolu Wschodnim. Latem woda nagrzewa się nawet do 25°C, a tafla jeziora odbija szczyty Dolomitów Lienckich — świetne miejsce na rozprostowanie nóg, kawę na tarasie przy plaży albo krótką kąpiel, zanim wrócicie do samochodu. Wokół jeziora prowadzi łagodna, w większości płaska ścieżka spacerowa — spokojnie, bez tłumów, z ławkami i miejscami na piknik.</p>
+        <p>Po spacerze i ewentualnym postoju na obiad — dalsza jazda autostradą A10 (Tauernautobahn) przez Salzburg do <strong>Linzu</strong>, ok. 320 km / niecałe 4h. Zameldowanie w harry's home Linz-Urfahr (patrz Rozdział 2), wieczorem odpoczynek — dla chętnych krótki spacer nad Dunajem, tuż przy hotelu biegnie ścieżka Donauradweg.</p>
+        <div class="pill-row"><span class="pill preg">Tristacher See: spacer brzegiem ok. 1,4 km / 23 min, łagodnie · reszta dnia za kierownicą</span><span class="pill dog">Java na smyczy, kąpiel w wyznaczonych miejscach</span><span class="pill">⛰️ Cortina: ok. 1224 m · Tristacher See: 821 m · Linz: ok. 266 m n.p.m.</span></div>
+        <div class="maplink"><a href="https://mapy.com/en/turisticka?planovani-trasy&rc=9dTzfx4ON95l8f1q&rs=coor&rs=pubt&ri=&ri=28044025&mrp=%7B%22c%22%3A132%2C%22dt%22%3A%22%22%2C%22d%22%3Atrue%7D&xc=%5B%5D&rwp=1%3B9d8iZx4OG3gRfLtgWKRAgl0KOgaw4v&rut=1&rbf=alf&x=12.7970000&y=46.8060000&z=16" target="_blank" rel="noopener">🗺️ Tristacher See — spacer brzegiem jeziora, 1,4 km / ok. 23 min (mapy.com)</a></div>
+      </div>
+    </div>
+
+    <div class="day">
+      <div class="daynum"><span class="big">2</span><span class="date">sob. 12.09</span></div>
+      <div>
+        <div class="daytitle">Linz: Pöstlingberg → Wrocław</div>
+        <div class="daymeta">poranny punkt widokowy tuż przed wyjazdem, potem cała trasa do Wrocławia</div>
+        <div class="mini-gallery">
+          <figure><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Linz%20P%C3%B6stlingberg%20mit%20Wallfahrtskirche-5148.jpg?width=300" alt="Bazylika na Pöstlingbergu"></figure>
+          <figure><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Linz%20viewed%20from%20P%C3%B6stlingberg%20(287534386).jpg?width=300" alt="Widok na Linz z Pöstlingbergu"></figure>
+          <figure><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Linz%20-%20P%C3%B6stlingberg%20(a).JPG?width=300" alt="Pöstlingberg nad Linzem"></figure>
+        </div>
+        <p>Zamiast kolejnego miasta po drodze — poranny punkt widokowy tuż przy hotelu, zanim ruszycie w długą trasę. Zabytkowa <strong>Pöstlingbergbahn</strong>, jedna z najstarszych kolejek zębatych na świecie (kursuje wprost z Hauptplatz w centrum Linzu), w ok. 20 minut wywozi na szczyt <strong>Pöstlingberg</strong> (539 m) — lokalną górę nad miastem z barokową bazyliką pielgrzymkową i szerokim tarasem widokowym na całe miasto, zakole Dunaju i, przy dobrej widoczności, pasmo Alp w oddali. Na miejscu warto zostawić chwilę na spacer wokół kościoła i tarasu (kilkaset metrów, praktycznie płasko) — dla chętnych z dziećmi jest też Grottenbahn, bajkowa kolejka w podziemiach góry. Sprawdźcie na miejscu zasady przewozu Javy w wagoniku (w sezonie bywa tłoczno).</p>
+        <p>Stąd już prosto do domu — reszta trasy do Wrocławia przez Czechy, bez dodatkowych planowanych przystanków. Koniec podróży.</p>
+        <div class="pill-row"><span class="pill preg">Pöstlingberg: spacer wokół szczytu, kilkaset metrów, płasko</span><span class="pill dog">Kolejka zębata — sprawdzić zasady przewozu psa</span><span class="pill">⛰️ Linz: ok. 266 m · Pöstlingberg: 539 m n.p.m.</span></div>
+        <div class="maplink"><a href="https://mapy.com/en/turisticka?x=14.2583&y=48.3239&z=15&source=coor&id=14.2583%2C48.3239" target="_blank" rel="noopener">🗺️ Pöstlingberg — lokalizacja (mapy.com)</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="podsumowanie">
+  <div class="wrap">
+    <div class="kicker">Zakończenie</div>
+    <h2>Co dalej</h2>
+    <p>Cała trasa od 29.08 do 12.09 jest już rozpisana dzień po dniu — dojazd, dwie bazy w Dolomitach i powrót przez Lienz, Linz i Freistadt. Zostaje dopilnować rezerwacji z wyprzedzeniem (Rozdział 1) i zerknąć jeszcze raz na aktualności tuż przed wyjazdem.</p>
+    <div class="note">Dane w tym dokumencie: ceny i dostępność sprawdzone na Booking.com 09.08.2026 na Wasze konkretne daty — mimo to, przy tak krótkim czasie do wyjazdu (niecałe 3 tygodnie), zweryfikujcie jeszcze raz przed rezerwacją.</div>
+  </div>
+</section>
+
+<footer>
+  <div class="paws">🐾 🏔️ 🐾</div>
+  <div>Dolomity 2026 — Ty, żona i Java. Bezpiecznej podróży.</div>
+</footer>
+
+<script>
+  const map = L.map('map').setView([47.2, 12.9], 7);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 17,
+    attribution: '&copy; OpenStreetMap contributors'
+  }).addTo(map);
+
+  const colors = { west:'#4c7a5f', east:'#b0562e', pass:'#c99a3e', charger:'#3b6ea5' };
+
+  function pin(lat, lon, title, desc, kind){
+    const marker = L.circleMarker([lat, lon], {
+      radius: 9, fillColor: colors[kind], color:'#fff', weight:2, fillOpacity:0.95
+    }).addTo(map);
+    marker.bindPopup('<strong>' + title + '</strong><br>' + desc);
+    return marker;
+  }
+
+  // Dojazd
+  pin(48.6089, 14.2792, 'Jezioro Lipno', 'Spacer brzegiem zalewu, opcjonalnie Stezka korunami stromů', 'pass');
+  pin(48.9694, 14.4453, 'Kamenný Újezd (Czeskie Budziejowice) — Supercharger', 'Ostatnie ładowanie przed Austrią', 'charger');
+  pin(47.6389, 13.6167, 'Bad Goisern (nocleg dojazdowy)', 'Homebound Apartments — 2 noce, 29–31.08', 'pass');
+  pin(47.5378, 13.5228, 'Gosausee', 'Pętla 4–4,5 km z widokiem na lodowiec Dachstein — spacer wieczorem po przyjeździe', 'pass');
+  pin(47.5622, 13.6493, 'Hallstatt', 'Spacer nad jeziorem — Skywalk/Salzbergbahn zamknięte do 1.09.2026', 'pass');
+  pin(47.5464, 13.6931, 'Krippenstein / Five Fingers', 'Kolejka linowa z Obertraun, platforma widokowa nad 400 m urwiskiem — psy dozwolone', 'pass');
+  pin(47.3229, 12.7947, 'Zell am See', 'Spacer promenadą nad Zeller See, widok na Kitzsteinhorn', 'pass');
+  pin(47.0025, 11.5069, 'Przełęcz Brenner', '1371 m — granica Austria/Włochy, wiadukt Europabrücke po drodze', 'pass');
+
+  // Zachód
+  pin(46.5667, 11.5667, 'Castelrotto (baza zachodnia)', 'Apartments Scherlin — 5 nocy, 31.08–05.09', 'west');
+  pin(46.5766, 11.6720, 'Ortisei', 'Dolna stacja kolejki na Secedę', 'west');
+  pin(46.6013, 11.6822, 'Seceda', 'Grań Odle, 2519 m n.p.m.', 'west');
+  pin(46.5477, 11.6437, 'Alpe di Siusi (Compatsch)', 'Największa łąka wysokogórska w Europie — wjazd po 17:00', 'west');
+  pin(46.6403, 11.7194, 'Val di Funes — Santa Maddalena', 'Kultowy kościółek na tle iglic Odle', 'west');
+  pin(46.3564, 11.5972, 'Lago di Carezza', 'Pętla ok. 30 min, widok na masyw Latemar', 'west');
+  pin(46.7213, 11.6702, 'Bressanone / Varna', 'Supercharger Tesla (10 stanowisk, 250 kW)', 'charger');
+
+  // Przełęcze
+  pin(46.5678, 11.7719, 'Passo Gardena', '2121 m — pierwsza przełęcz dnia przejazdowego (planowane zamknięcie od 1.09 na razie wstrzymane)', 'pass');
+  pin(46.5236, 11.7550, 'Passo Sella', '2218 m', 'pass');
+  pin(46.4879, 11.8102, 'Passo Pordoi', '2239 m', 'pass');
+  pin(46.5388, 12.0219, 'Passo Falzarego', '2105 m — ostatnia przełęcz przed Cortiną', 'pass');
+  pin(46.5537, 11.8811, 'Corvara / Alta Badia', 'Mijacie po drodze — Residence Salvan (opcja noclegowa)', 'pass');
+
+  // Wschód
+  pin(46.5405, 12.1357, "Cortina d'Ampezzo (baza wschodnia)", 'Centrum regionu — 6 nocy, 05.09–11.09', 'east');
+  pin(46.4359, 12.2078, 'Borca di Cadore (baza wschodnia)', 'Corte Residence — 6 nocy, 05.09–11.09, + Supercharger Tesla', 'charger');
+  pin(46.6103, 12.3033, 'Rifugio Auronzo / Tre Cime + Cadini', 'Rezerwacja parkingu obowiązkowa (jedna na oba szlaki) — auronzo.info', 'east');
+  pin(46.6959, 12.0847, 'Lago di Braies', 'Rundka 3,5 km, całkowicie płasko', 'east');
+  pin(46.4850, 12.0453, 'Passo Giau', '2236 m — kawa w Rifugio Passo Giau', 'east');
+  pin(46.5102, 12.0521, 'Cinque Torri', 'Pięć skalnych wież na tle Tofan', 'east');
+  pin(46.5539, 12.1668, 'Rifugio Faloria', '2123 m — kolejka wprost z centrum Cortiny, spacer do Capanna Tondi', 'east');
+  pin(46.5866, 12.2547, 'Lago di Misurina', 'Spacer brzegiem, opcjonalnie Cadini di Misurina', 'east');
+
+  // Powrót
+  pin(46.8069, 12.7970, 'Tristacher See', 'Górskie jezioro, 821 m, spacer brzegiem 1,4 km — przystanek na trasie powrotnej (11.09)', 'pass');
+  pin(48.3069, 14.2858, 'Linz (nocleg powrotny)', "harry's home Linz-Urfahr — 1 noc, 11–12.09", 'pass');
+  pin(48.3239, 14.2583, 'Pöstlingberg', '539 m — punkt widokowy nad Linzem, kolejka zębata z Hauptplatz (12.09)', 'pass');
+</script>
+
+</body>
+</html>
